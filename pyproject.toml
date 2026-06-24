@@ -1,0 +1,23 @@
+[project]
+name = "customer-support"
+version = "0.1.0"
+description = "AI-Powered Customer Support System"
+dependencies = [
+    "requests",
+    "python-dotenv",
+    "mysql-connector-python",
+    "redis",
+    "langgraph",
+    "langsmith",
+    "sentence-transformers"
+]
+
+[tool.pyright]
+include = ["."]
+venvPath = "."
+venv = ".venv"
+extraPaths = ["."]
+
+[tool.pyre]
+source_directories = ["."]
+site_package_search_strategy = "all"

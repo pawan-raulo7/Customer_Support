@@ -1,0 +1,16 @@
+{
+    "exclude": [
+        "**/__pycache__",
+        ".venv"
+    ],
+    "venvPath": "c:/Users/Pawan Raulo/OneDrive/Documents/Personal Folder/Customer_Support",
+    "venv": ".venv",
+    "executionEnvironments": [
+        {
+            "root": "c:/Users/Pawan Raulo/OneDrive/Documents/Personal Folder/Customer_Support",
+            "extraPaths": [
+                "c:/Users/Pawan Raulo/OneDrive/Documents/Personal Folder/Customer_Support"
+            ]
+        }
+    ]
+}
