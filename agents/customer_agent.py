@@ -1,6 +1,7 @@
 from utils.llm_factory import get_llm_response
 from utils.redis_memory import get_conversation, append_message
 import json
+from typing import Optional, Union, Generator
 
 class CustomerSupportAgent:
     """
@@ -63,10 +64,10 @@ OUTPUT FORMAT
         user_profile: dict,
         order_data: dict,
         product_data: dict,
-        governance_result: dict,
-        approval_result: dict | None = None,
+        governance_result: Optional[dict] = None,
+        approval_result: Optional[dict] = None,
         stream: bool = False
-    ):
+    ) -> Union[str, Generator[str, None, None]]:
         """
         Processes user message through governance and LLM.
         Handles memory updates internally.
@@ -78,7 +79,8 @@ OUTPUT FORMAT
         # =========================
         # 🔒 GOVERNANCE ENFORCEMENT
         # =========================
-        if governance_result["action"] == "restrict":
+        gov_action = (governance_result or {}).get("action", "allow")
+        if gov_action == "restrict":
             reply = (
                 "I am here to help with your orders and products, "
                 "but I cannot assist with that specific request at the moment."
@@ -87,7 +89,7 @@ OUTPUT FORMAT
             append_message(chat_id, "Agent", reply)
             return reply
 
-        if governance_result["action"] == "terminate":
+        if gov_action == "terminate":
             reply = (
                 "I'm afraid I cannot continue this conversation at this time. "
                 "Please feel free to reach out later for any order-related assistance."
@@ -103,7 +105,7 @@ OUTPUT FORMAT
 
         caution_instruction = (
             "TONE ADVISORY: Be extra professional and firm but polite."
-            if governance_result["action"] == "allow_with_caution"
+            if gov_action == "allow_with_caution"
             else ""
         )
 
@@ -154,5 +156,5 @@ APPROVAL_RESULT: {json.dumps(approval_result) if approval_result else "N/A"}
         else:
             # Standard synchronous update
             append_message(chat_id, "User", safe_user_message)
-            append_message(chat_id, "Agent", response)
+            append_message(chat_id, "Agent", str(response))
             return response

@@ -43,11 +43,14 @@ def call_gemini_api(prompt, api_key=None, system_prompt=None, model_params=None)
         }
     }
 
+    resp = None
     try:
         resp = requests.post(url, json=payload, timeout=30)
         resp.raise_for_status()
     except requests.exceptions.HTTPError as e:
-        return f"[Gemini API Error] {resp.status_code}: {resp.text}"
+        status = resp.status_code if resp is not None else "HTTP Error"
+        text = resp.text if resp is not None else str(e)
+        return f"[Gemini API Error] {status}: {text}"
     except Exception as e:
         return f"[Network Error] {e}"
 

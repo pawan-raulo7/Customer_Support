@@ -1,105 +1,98 @@
-from utils.langgraph_setup import create_support_graph
-from utils.product_repo import get_product_by_id
-from utils.user_repo import get_user_by_id
+
+import os
+import sys
 import uuid
 
-print("🔥 main.py loaded with LangGraph orchestration")
+from dotenv import load_dotenv
+
+from utils.user_repo import get_user_by_id
+from utils.vapi_client import initiate_outbound_call
+
+if sys.platform == "win32":
+    reconfig = getattr(sys.stdout, "reconfigure", None)
+    if callable(reconfig):
+        reconfig(encoding="utf-8", errors="replace")
+
+load_dotenv()
+
+print("Vapi Outbound Customer Support")
 
 
 def main():
-    print("✅ main() started")
+    print("\n=== Customer Support Phone Call ===")
 
-    # -----------------------------
-    # 🔐 PRE-CHAT INITIALIZATION
-    # -----------------------------
     chat_id = str(uuid.uuid4())
-    print(f"\n🆔 Chat ID: {chat_id}")
+    print(f"Chat ID: {chat_id}")
 
-    # -----------------------------
-    # 👤 USER IDENTIFICATION
-    # -----------------------------
-    user_id = input("\nEnter User ID: ").strip()
+    # 1. Collect customer details
+    user_id = (
+        input("Enter User ID (default: U001): ").strip() or "U001"
+    )
 
     user_profile = get_user_by_id(user_id)
+
     if not user_profile:
-        print(f"\n❌ User '{user_id}' not found. Cannot start chat.")
+        print(f"User '{user_id}' was not found.")
         return
 
-    # -----------------------------
-    # 📦 PRODUCT IDENTIFICATION
-    # -----------------------------
-    product_id = input("Enter Product ID: ").strip().upper()
+    order_id = input("Enter Order ID: ").strip()
 
-    product_data = get_product_by_id(product_id)
-    if not product_data:
-        print(f"\n❌ Product '{product_id}' not found. Cannot start chat.")
+    if not order_id:
+        print("Order ID cannot be empty.")
         return
 
-    # -----------------------------
-    # 📄 ORDER CONTEXT (BASIC)
-    # -----------------------------
-    order_data = {
-        "order_id": f"ORD-{uuid.uuid4().hex[:8]}",
-        "status": "delivered",
-        "product_id": product_id,
-        "user_id": user_id
-    }
+    customer_number = input(
+        "Enter your phone number with country code (e.g., +91XXXXXXXXXX): "
+    ).strip()
 
-    # -----------------------------
-    # 🕸️ LANGGRAPH INITIALIZATION
-    # -----------------------------
-    print("🕸️ Compiling support graph...")
-    graph = create_support_graph()
+    if not customer_number:
+        print("Phone number cannot be empty.")
+        return
 
-    print("\n💬 Chat started. Type 'exit' to end.")
+    # 2. Read Vapi configuration
+    assistant_id = os.getenv("VAPI_ASSISTANT_ID")
+    phone_number_id = os.getenv("VAPI_PHONE_NUMBER_ID")
 
-    # -----------------------------
-    # 💬 CHAT LOOP
-    # -----------------------------
-    while True:
-        user_message = input("\nUser: ").strip()
+    if not assistant_id or not phone_number_id:
+        print("\nVapi calling is not configured yet.")
+        print("Add these settings to your .env file:")
+        print("VAPI_ASSISTANT_ID=your_assistant_id")
+        print("VAPI_PHONE_NUMBER_ID=your_phone_number_id")
+        print("\nNo call was placed.")
+        return
 
-        if user_message.lower() in ["exit", "quit"]:
-            print("👋 Chat ended")
-            break
+    # 3. Confirm before initiating a real outbound call
+    print("\nCall details:")
+    print(f"User ID: {user_id}")
+    print(f"Order ID: {order_id}")
+    print(f"Phone number: {customer_number}")
 
-        print("Thinking...", end="\r")
+    confirmation = input(
+        "\nInitiate a real phone call? Type YES to continue: "
+    ).strip()
 
-        # 🚀 Invoke the Graph
-        initial_state = {
-            "chat_id": chat_id,
-            "user_message": user_message,
-            "user_profile": user_profile,
-            "order_data": order_data,
-            "product_data": product_data,
-            "governance_result": None,
-            "technical_result": None,
-            "approval_result": None,
-            "agent_reply": None,
-            "stream_output": True  # Enable streaming for the support agent
-        }
+    if confirmation != "YES":
+        print("Call cancelled. No call was placed.")
+        return
 
-        # Run the graph
-        final_state = graph.invoke(initial_state)
+    # 4. Initiate the call through Vapi
+    try:
+        print("\nRequesting outbound call from Vapi...")
 
-        # Handle Agent Reply
-        reply = final_state.get("agent_reply")
-        
-        # If the reply was generated via streaming, it was already printed by the agent.
-        # We only need to print here if it's a fallback or governance termination
-        # which are returned directly without streaming.
-        if not initial_state.get("stream_output", False):
-            print(" " * 12, end="\r")  # Clear "Thinking..."
-            print("Agent: ", end="", flush=True)
-            msg = reply or "I'm sorry, I'm having trouble processing that."
-            print(msg)
-        elif reply and initial_state.get("stream_output", False) and final_state.get("governance_result", {}).get("action") in ["terminate", "restrict"]:
-            # Governance terminations don't use the streaming agent, so we must print them here
-            print(" " * 12, end="\r")  # Clear "Thinking..."
-            print("Agent: ", end="", flush=True)
-            print(reply)
+        call_result = initiate_outbound_call(
+            assistant_id=assistant_id,
+            phone_number_id=phone_number_id,
+            customer_number=customer_number,
+        )
+
+        call_id = call_result.get("id", "Unknown")
+        print("Vapi accepted the call request.")
+        print(f"Call ID: {call_id}")
+        print("Check your Vapi dashboard for call status.")
+
+    except Exception as exc:
+        print(f"\nCould not initiate the call: {exc}")
 
 
 if __name__ == "__main__":
-    print("🚀 calling main()")
     main()

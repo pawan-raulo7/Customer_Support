@@ -1,13 +1,13 @@
 {
-    "python.defaultInterpreterPath": "c:/Users/Pawan Raulo/OneDrive/Documents/Personal Folder/Customer_Support/.venv/Scripts/python.exe",
+    "python.defaultInterpreterPath": "C:\\Users\\Pawan Raulo\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
     "python.analysis.extraPaths": [
-        "c:/Users/Pawan Raulo/OneDrive/Documents/Personal Folder/Customer_Support"
+        "${workspaceFolder}"
     ],
     "python.analysis.autoImportCompletions": true,
     "python.analysis.typeCheckingMode": "basic",
     "python.envFile": "${workspaceFolder}/.env",
     "terminal.integrated.env.windows": {
-        "PYTHONPATH": "c:/Users/Pawan Raulo/OneDrive/Documents/Personal Folder/Customer_Support"
+        "PYTHONPATH": "${workspaceFolder}"
     },
     "python.analysis.diagnosticSeverityOverrides": {
         "reportMissingImports": "warning",

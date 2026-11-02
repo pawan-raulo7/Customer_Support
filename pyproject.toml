@@ -1,3 +1,4 @@
+
 [project]
 name = "customer-support"
 version = "0.1.0"
@@ -9,13 +10,15 @@ dependencies = [
     "redis",
     "langgraph",
     "langsmith",
-    "sentence-transformers"
+    "sentence-transformers",
+    "fastapi",
+    "uvicorn"
 ]
 
 [tool.pyright]
 include = ["."]
 venvPath = "."
-venv = ".venv"
+venv = "venv"
 extraPaths = ["."]
 
 [tool.pyre]

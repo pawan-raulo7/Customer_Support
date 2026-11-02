@@ -32,13 +32,22 @@ def technical_validation_node(state: AgentState):
     )
     return {"technical_result": result}
 
+from tools.refund_tool import RefundTool
+
 def approval_node(state: AgentState):
     agent = ApprovalAgent()
     result = agent.approve_refund(
-        technical_result=state["technical_result"],
+        technical_result=state.get("technical_result"),
         product_data=state["product_data"],
         user_profile=state["user_profile"]
     )
+    if result.get("approved"):
+        tool = RefundTool()
+        order_id = state.get("order_data", {}).get("order_id", "ORD-UNKNOWN")
+        price = float(state.get("product_data", {}).get("price", 0) or 0)
+        reason = result.get("reason", "Approved refund")
+        tx = tool.issue_refund(order_id=order_id, amount=price, reason=reason)
+        result["transaction"] = tx
     return {"approval_result": result}
 
 def support_agent_node(state: AgentState):
@@ -52,9 +61,9 @@ def support_agent_node(state: AgentState):
         user_profile=state["user_profile"],
         order_data=state["order_data"],
         product_data=state["product_data"],
-        governance_result=state["governance_result"],
+        governance_result=state.get("governance_result"),
         approval_result=state.get("approval_result"),
-        stream=state.get("stream_output", False)
+        stream=bool(state.get("stream_output", False))
     )
     return {"agent_reply": reply}
 

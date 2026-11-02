@@ -1,3 +1,23 @@
-config.py
+# Ignore Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Ignore virtual environment
+venv/
+
+# Ignore environment files
 .env
-*.env
+.env.local
+.env.example
+
+# Ignore editor settings
+.vscode/
+
+# Ignore logs
+logs/
+
+# Ignore data (if any)
+instance/
+*.db
+*.sqlite

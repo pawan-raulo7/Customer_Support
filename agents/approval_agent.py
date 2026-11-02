@@ -1,3 +1,5 @@
+from typing import Optional
+
 class ApprovalAgent:
     """
     Policy-driven decision engine for refunds and exceptions.
@@ -7,9 +9,9 @@ class ApprovalAgent:
 
     def approve_refund(
         self,
-        technical_result: dict = None,
-        product_data: dict = None,
-        user_profile: dict = None
+        technical_result: Optional[dict] = None,
+        product_data: Optional[dict] = None,
+        user_profile: Optional[dict] = None
     ) -> dict:
         """
         Computes a risk-aware refund decision.
